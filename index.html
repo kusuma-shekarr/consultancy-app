@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultancy Tracker</title><style>
+    body {
+        font-family: Arial;
+        padding: 20px;
+    }
+
+    input, select {
+        padding: 6px;
+        margin: 5px;
+    }
+
+    button {
+        padding: 6px 10px;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+</style>
+
+</head><body><h2>Consultancy Client Tracker</h2><!-- FORM --><input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="country" placeholder="Country"><br><select id="type">
+    <option>Student</option>
+    <option>Labour</option>
+</select><select id="status">
+    <option>New</option>
+    <option>Contacted</option>
+    <option>Processing</option>
+    <option>Done</option>
+</select><br><br>
+
+<button onclick="addClient()">Add Client</button>
+
+<hr><h3>Client List</h3><table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Country</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table><script>
+
+// Load data from localStorage
+let clients = JSON.parse(localStorage.getItem("clients")) || [];
+
+// Add client
+function addClient() {
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let country = document.getElementById("country").value;
+    let type = document.getElementById("type").value;
+    let status = document.getElementById("status").value;
+
+    if (name === "" || phone === "") {
+        alert("Enter name and phone");
+        return;
+    }
+
+    let client = { name, phone, country, type, status };
+
+    clients.push(client);
+
+    // Save to localStorage
+    localStorage.setItem("clients", JSON.stringify(clients));
+
+    displayClients();
+}
+
+// Display clients
+function displayClients() {
+    let table = document.getElementById("tableBody");
+    table.innerHTML = "";
+
+    clients.forEach((c, index) => {
+        let row = `
+            <tr>
+                <td>${c.name}</td>
+                <td>${c.phone}</td>
+                <td>${c.type}</td>
+                <td>${c.country}</td>
+                <td>${c.status}</td>
+                <td>
+                    <button onclick="updateStatus(${index})">Update</button>
+                    <button onclick="deleteClient(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+
+        table.innerHTML += row;
+    });
+}
+
+// Update status
+function updateStatus(index) {
+    let newStatus = prompt("Enter new status:");
+    if (newStatus) {
+        clients[index].status = newStatus;
+        localStorage.setItem("clients", JSON.stringify(clients));
+        displayClients();
+    }
+}
+
+// Delete client
+function deleteClient(index) {
+    clients.splice(index, 1);
+    localStorage.setItem("clients", JSON.stringify(clients));
+    displayClients();
+}
+
+// Load data when page opens
+displayClients();
+
+</script></body>
+</html>
